@@ -1,4 +1,4 @@
-#Plataforma de Delivery Orientada a Eventos (Sistemas Distribuídos)
+# Plataforma de Delivery Orientada a Eventos (Sistemas Distribuídos)
 
 Protótipo funcional de uma arquitetura distribuída baseada em microsserviços e mensageria assíncrona (**Pub/Sub**), utilizando **Docker Compose**, **RabbitMQ** e **Node.js (Express)**.
 
@@ -14,7 +14,7 @@ No momento, o repositório conta com a infraestrutura base do **Message Broker (
 
 ---
 
-##Pré-requisitos
+## Pré-requisitos
 
 Para executar este projeto localmente, você precisa ter instalado na sua máquina:
 
@@ -23,7 +23,7 @@ Para executar este projeto localmente, você precisa ter instalado na sua máqui
 
 ---
 
-##Como rodar o projeto
+## Como rodar o projeto
 
 1. **Clone o repositório:**
    ```bash
