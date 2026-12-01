@@ -1,12 +1,24 @@
 const amqp = require('amqplib');
 
+async function connectWithRetry(url, attempts = 10){
+	for (let i = 1; i <=attempts; i++){
+		try{
+			return await amqp.connect(url);
+		} catch (err) {
+			console.log(`[RETRY] RabbitMQ not ready (${i}/${attempts}), retrying in 3s...`);
+			await new Promise(r => setTimeout(r, 3000));
+		}
+	}
+	throw new Error('Could not connect to RabbitMQ')
+}
+
 async function main(){
-	const connection = await amqp.connect('amqp://guest:guest@localhost:5672');
+	const connection = await connectWithRetry('amqp://guest:guest@rabbitmq:5672');
 	const channel = await connection.createChannel();
 	
 	const exchangeName = 'delivery-exchange';
 	const queueName = 'payments';
-	await channel.assertExchange(exchangeName, 'fanout', { durable: false});
+	await channel.assertExchange(exchangeName, 'fanout', { durable: true});
 
 	const {queue} = await channel.assertQueue(queueName, {durable: true});
 	
