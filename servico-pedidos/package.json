@@ -1,0 +1,9 @@
+{
+  "name": "servico-pedidos",
+  "version": "1.0.0",
+  "main": "index.js",
+  "dependencies": {
+    "amqplib": "^0.10.4",
+    "express": "^4.18.2"
+  }
+}

@@ -1,5 +1,6 @@
 const amqp = require('amqplib');
 
+/*Retry function for when it attempts to connect without a ready RabbitMQ broker*/
 async function connectWithRetry(url, attempts = 10){
 	for (let i = 1; i <=attempts; i++){
 		try{
