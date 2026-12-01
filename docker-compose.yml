@@ -10,3 +10,14 @@ services:
       interval: 5s
       timeout: 5s
       retries: 5
+  notification-service:
+    build: ./notification-service
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    
+  payment-service:
+    build: ./payment-service
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
