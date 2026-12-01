@@ -11,7 +11,7 @@ app.use(express.json());
 // Define a porta onde o servidor HTTP vai escutar as requisições
 const PORT = 3000;
 
-// Pega o endereço do RabbitMQ da variável de ambiente do Docker (se existir) ou usa o endereço padrão na rede do Docker
+// Pega o endereço do RabbitMQ da variável de ambiente do Docker ou usa o endereço padrão na rede do Docker
 const RABBITMQ_URL = process.env.RABBITMQ_URL || 'amqp://guest:guest@rabbitmq:5672';
 
 // Nome exato da Exchange (deve ser o mesmo usado nos serviços de Pagamento e Notificação)

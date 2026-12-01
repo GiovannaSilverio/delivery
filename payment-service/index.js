@@ -1,7 +1,7 @@
 const amqp = require('amqplib');
 
 async function main(){
-	const connection = await amqp.connect('amqp://guest:guest@localhost:5672');
+	const connection = await amqp.connect('amqp://guest:guest@rabbitmq:5672');
 	const channel = await connection.createChannel();
 	
 	const exchangeName = 'delivery-exchange';
