@@ -28,8 +28,9 @@ async function main(){
 	console.log('[PAYMENT] Awaiting messages on queue:', queueName);
 	channel.consume(queue, (msg) => {
 		if (msg != null) {
-		const content = msg.content.toString();
-		console.log('[PAYMENT] Order received through exchange:', content);
+		const order = JSON.parse(msg.content.toString());
+		console.log(`[PAYMENT] Charging R$ ${order.valor} from customer ${order.cliente} order ${order.id}`);
+		console.log(`[STOCK] Deducting 1 unit of "${order.item}"`);
 		channel.ack(msg);
 		}
 	});

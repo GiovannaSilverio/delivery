@@ -31,8 +31,8 @@ async function connectRabbitMQ() {
     
     // Garante que a exchange 'delivery-exchange' exista. 
     // 'fanout' envia uma cópia da mensagem para todas as filas conectadas a ela (Pub/Sub).
-    // 'durable: false' mantém a exchange apenas em memória (igual aos consumidores da sua dupla).
-    await channel.assertExchange(EXCHANGE_NAME, 'fanout', { durable: false });
+    // 'durable: true' faz a exchange sobreviver a reinícios do RabbitMQ. Deve ser igual nos consumidores (Pagamento e Notificação), senão o RabbitMQ recusa a declaração com erro 406.
+    await channel.assertExchange(EXCHANGE_NAME, 'fanout', { durable: true });
     
     console.log('[PEDIDOS] Conectado ao RabbitMQ e exchange pronta:', EXCHANGE_NAME);
   } catch (error) {
@@ -63,7 +63,7 @@ app.post('/pedidos', (req, res) => {
 
   // Publica a mensagem na exchange 'delivery-exchange'. 
   // O segundo parâmetro ('') é a routing key, que fica vazia porque exchanges 'fanout' ignoram chaves.
-  channel.publish(EXCHANGE_NAME, '', mensagemBuffer);
+  channel.publish(EXCHANGE_NAME, '', mensagemBuffer, { persistent: true});
 
   console.log('[PEDIDOS] Novo pedido publicado na exchange:', pedido);
 

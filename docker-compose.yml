@@ -21,3 +21,11 @@ services:
     depends_on:
       rabbitmq:
         condition: service_healthy
+
+  servico-pedidos:
+    build: ./order-service
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    ports:
+      - "3000:3000"
