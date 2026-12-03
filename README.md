@@ -30,7 +30,7 @@ O projeto é composto por 4 contêineres conectados em uma rede virtual interna 
 1. **Clone o repositório e acesse a pasta raiz:**
    ```bash
    git clone https://github.com/GiovannaSilverio/delivery.git
-   cd projeto-delivery
+   cd delivery
    ```
 
 2. **Construa as imagens e inicie todos os contêineres em segundo plano:**
