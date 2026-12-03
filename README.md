@@ -4,54 +4,82 @@ Protótipo funcional de uma arquitetura distribuída baseada em microsserviços 
 
 ---
 
-## Arquitetura Atual (Etapa 1 - Infraestrutura Base)
+## Arquitetura do Sistema
 
-No momento, o repositório conta com a infraestrutura base do **Message Broker (RabbitMQ)** containerizada:
+O projeto é composto por 4 contêineres conectados em uma rede virtual interna gerenciada pelo Docker Compose:
 
-* **RabbitMQ (`rabbitmq:3-management`):** Servidor de mensageria responsável pelo roteamento e persistência de eventos entre os futuros microsserviços.
-  * **Porta `5672`:** Comunicação binária via protocolo AMQP (utilizada pelas aplicações Node.js).
-  * **Porta `15672`:** Interface web administrativa (*Management UI*).
+- **RabbitMQ (`rabbitmq:3-management`):** Message Broker responsável pelo roteamento via exchange `delivery-exchange` (`fanout`) e retenção persistente de mensagens nas filas `payments` e `notifications`.
+  - **Porta `5672`:** Protocolo AMQP utilizado para comunicação entre os microsserviços e scripts de teste.
+  - **Porta `15672`:** Interface web administrativa (*Management UI*).
+- **Serviço de Pedidos (`order-service`):** API HTTP em Express (porta `3000`) que recebe requisições `POST /pedidos` e publica os eventos na `delivery-exchange`.
+- **Serviço de Pagamento (`payment-service`):** Consumidor que escuta a fila `payments`, processa os pagamentos de forma assíncrona e suporta escalabilidade horizontal.
+- **Serviço de Notificação (`notification-service`):** Consumidor que escuta a fila `notifications` e registra o envio de avisos ao cliente.
 
 ---
 
 ## Pré-requisitos
 
-Para executar este projeto localmente, você precisa ter instalado na sua máquina:
-
-* [Git](https://git-scm.com/)
-* [Docker](https://docs.docker.com/get-docker/) e [Docker Compose](https://docs.docker.com/compose/)
+- [Git](https://git-scm.com/)
+- [Docker](https://docs.docker.com/get-docker/) e [Docker Compose](https://docs.docker.com/compose/)
+- [Node.js](https://nodejs.org/) (necessário apenas no host para executar o script de teste de carga)
 
 ---
 
 ## Como rodar o projeto
 
-1. **Clone o repositório:**
+1. **Clone o repositório e acesse a pasta raiz:**
    ```bash
    git clone https://github.com/GiovannaSilverio/delivery.git
    cd projeto-delivery
    ```
 
-2. **Suba o contêiner do RabbitMQ:**
+2. **Construa as imagens e inicie todos os contêineres em segundo plano:**
    ```bash
-   docker compose up -d
+   docker compose up -d --build
    ```
 
-3. **Verifique se o serviço está saudável (`healthy`):**
+3. **Verifique o status dos serviços:**
    ```bash
    docker compose ps
    ```
+   Todos os contêineres devem estar com o status `Up` (e o `rabbitmq` como `healthy`).
 
-4. **Acesse o painel visual do RabbitMQ:**
-   Abra o navegador e acesse: [http://localhost:15672](http://localhost:15672)
-   * **Usuário:** `guest`
-   * **Senha:** `guest`
+4. **Acesse o painel administrativo do RabbitMQ:**
+   Abra `http://localhost:15672` no navegador e faça login com usuário `guest` e senha `guest`.
 
 ---
 
+## Testes e Demonstrações
+
+### 1. Envio individual de pedido (Pub/Sub)
+Envie uma requisição HTTP para a API de pedidos:
+```bash
+curl -X POST http://localhost:3000/pedidos \
+  -H "Content-Type: application/json" \
+  -d '{"id": 1, "cliente": "Giovanna", "item": "Pizza Margherita", "valor": 45.00}'
+```
+Para acompanhar o processamento em tempo real nos contêineres:
+```bash
+docker compose logs -f
+```
+
+### 2. Teste de Carga
+Instale a dependência na raiz do projeto e execute o script de carga:
+```bash
+npm install
+node tests/load-test.js
+```
+
+### 3. Teste de Tolerância a Falhas
+Valida a retenção de mensagens na fila enquanto o consumidor está indisponível e o processamento após a recuperação:
+```bash
+bash tests/failure-test.sh
+```
+
+
 ## Como parar o projeto
 
-Para encerrar e remover o contêiner em execução:
-
+Para encerrar e remover todos os contêineres e a rede virtual criada:
 ```bash
 docker compose down
 ```
